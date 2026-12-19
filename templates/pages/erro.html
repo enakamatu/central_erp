@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<main class="p-3"><section class="cartao p-6 text-center">
+  <h1 class="text-lg">{{ mensagem }}</h1>
+  <a class="btn btn-outline btn-sm mt-3" href="{{ url_for('core.inicio') }}">Voltar ao início</a>
+</section></main>
+{% endblock %}

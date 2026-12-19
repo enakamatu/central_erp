@@ -1,0 +1,6 @@
+{% extends "email/_base.html" %}
+{% block titulo %}Serviço normalizado{% endblock %}
+{% block corpo %}
+<p>Serviço: <strong>{{ servico.descricao }}</strong> ({{ servico.nome }})<br>
+Status anterior: {{ anterior }}<br>Status atual: <strong>{{ atual }}</strong><br>Data e hora: {{ quando }}</p>
+{% endblock %}

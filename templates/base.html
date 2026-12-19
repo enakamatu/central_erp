@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="claro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"selfRequestsOnly":true,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422|429","swap":true},{"code":"[45]..","swap":false,"error":true}]}'>
+  <title>{% block titulo %}Central ERP{% endblock %}</title>
+  <script src="{{ url_for('static', filename='js/tema.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='vendor/icons/server.svg') }}">
+  <script defer src="{{ url_for('static', filename='vendor/htmx/htmx.min.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='vendor/alpine/alpine.min.js') }}"></script>
+</head>
+<body class="min-h-screen" x-data>
+{% set usuario = usuario_atual() %}
+{% macro botao_tema() %}
+  <button type="button" class="btn btn-ghost btn-sm btn-square" title="Alternar tema" aria-label="Alternar tema"
+          @click="$store.tema.alternar()">
+    <span x-show="$store.tema.atual !== 'escuro'">{{ icone('moon') }}</span>
+    <span x-show="$store.tema.atual === 'escuro'" x-cloak>{{ icone('sun') }}</span>
+  </button>
+{% endmacro %}
+{% if usuario %}
+  <header class="bg-base-100 border-b border-base-300">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5">
+      <span class="text-lg font-semibold">Central ERP</span>
+      <nav class="flex gap-1 order-last sm:order-none w-full sm:w-auto" aria-label="Módulos">
+        {% for rota, rotulo, simbolo in [('core.servicos', 'Serviços', 'server'), ('core.manutencao', 'Manutenção', 'wrench'), ('core.monitor', 'Monitor', 'activity')] %}
+        <a class="item-menu" href="{{ url_for(rota) }}"
+           {% if request.path.startswith(url_for(rota)) %}aria-current="page"{% endif %}>{{ icone(simbolo) }}{{ rotulo }}</a>
+        {% endfor %}
+      </nav>
+      <div class="ml-auto flex items-center gap-1">
+        {{ botao_tema() }}
+        <div class="relative" x-data="{ aberto: false }" @keydown.escape="aberto = false" @click.outside="aberto = false">
+          <button type="button" class="btn btn-ghost btn-sm" @click="aberto = !aberto" :aria-expanded="aberto">
+            {{ icone('user') }}{{ usuario.nome }}{{ icone('chevron-down', 'size-3') }}
+          </button>
+          <div class="cartao absolute right-0 mt-1 p-1 z-20 min-w-48" x-show="aberto" x-cloak>
+            <p class="px-2 py-1 text-xs text-secundario break-all">{{ usuario.email }}</p>
+            <form method="post" action="{{ url_for('auth.logout') }}" hx-post="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="item-menu w-full cursor-pointer">{{ icone('log-out') }}Sair</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+{% else %}
+  <div class="absolute right-3 top-1.5">{{ botao_tema() }}</div>
+{% endif %}
+  <div class="aviso aviso-erro fixed bottom-3 right-3 z-30" role="alert" x-show="$store.rede.falha" x-cloak>
+    {{ icone('circle-x') }}<span>Falha de comunicação com o servidor. Tente novamente.</span>
+    <button type="button" class="cursor-pointer" aria-label="Fechar" @click="$store.rede.falha = false">{{ icone('x') }}</button>
+  </div>
+  {% block conteudo %}{% endblock %}
+</body>
+</html>

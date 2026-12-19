@@ -1,0 +1,9 @@
+Olá, {{ nome }}.
+
+Recebemos um pedido para redefinir sua senha. Acesse:
+{{ link }}
+
+O link vale por {{ validade }} minutos e só pode ser usado uma vez.
+Se você não fez o pedido, ignore este e-mail.
+
+Central ERP

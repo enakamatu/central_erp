@@ -1,0 +1,20 @@
+{% macro campo(nome, rotulo, tipo='text', valor='', completar='off', foco=false) %}
+<label class="block">
+  <span class="block text-sm font-medium mb-1">{{ rotulo }}</span>
+  <input class="input input-sm w-full" type="{{ tipo }}" name="{{ nome }}" value="{{ valor }}" required
+         autocomplete="{{ completar }}" {% if tipo == 'password' and completar == 'new-password' %}minlength="8"{% endif %}
+         {% if foco %}autofocus{% endif %}>
+</label>
+{% endmacro %}
+{% macro enviar(rotulo) %}
+<button class="btn btn-primary btn-sm w-full relative">
+  {{ rotulo }}<span class="htmx-indicator loading loading-spinner loading-xs absolute right-2"></span>
+</button>
+{% endmacro %}
+{% macro erro_form(texto) %}
+{% if texto %}<div class="aviso aviso-erro" role="alert">{{ icone('circle-x') }}<span>{{ texto }}</span></div>{% endif %}
+{% endmacro %}
+{% macro abrir_form(destino) %}
+<form class="space-y-3" method="post" action="{{ destino }}" hx-post="{{ destino }}" hx-target="#formulario" hx-disabled-elt="find button">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% endmacro %}

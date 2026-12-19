@@ -1,0 +1,14 @@
+{% from "partials/_campos.html" import campo, enviar, erro_form, abrir_form with context %}
+{% if invalido %}
+<div class="space-y-3">
+  {{ erro_form('Este link é inválido, já foi usado ou expirou.') }}
+  <a class="btn btn-outline btn-sm w-full" href="{{ url_for('auth.esqueci') }}">Pedir novo link</a>
+</div>
+{% else %}
+{{ abrir_form(url_for('auth.redefinir', token=token)) }}
+  {{ erro_form(erro) }}
+  {{ campo('senha', 'Nova senha (mínimo de 8 caracteres)', 'password', '', 'new-password', true) }}
+  {{ campo('confirmacao', 'Repita a nova senha', 'password', '', 'new-password') }}
+  {{ enviar('Alterar senha') }}
+</form>
+{% endif %}

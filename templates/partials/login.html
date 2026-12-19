@@ -1,0 +1,8 @@
+{% from "partials/_campos.html" import campo, enviar, erro_form, abrir_form with context %}
+{{ abrir_form(url_for('auth.login')) }}
+  {{ erro_form(erro) }}
+  {{ campo('email', 'E-mail', 'email', email or '', 'username', true) }}
+  {{ campo('senha', 'Senha', 'password', '', 'current-password') }}
+  {{ enviar('Entrar') }}
+  <a class="link link-primary text-sm block text-center" href="{{ url_for('auth.esqueci') }}">Esqueci a senha</a>
+</form>

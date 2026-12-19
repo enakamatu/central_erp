@@ -1,0 +1,10 @@
+{
+  "mailalert": ["suporte@empresa.com.br"],
+  "check_interval_min": 15,
+  "action_timeout_sec": 60,
+  "services": [
+    { "order": 1, "name": "TOTVS-License", "description": "License Server" },
+    { "order": 2, "name": "TOTVS-DbAccess", "description": "DbAccess" },
+    { "order": 3, "name": "TOTVS-AppServer", "description": "AppServer Protheus" }
+  ]
+}

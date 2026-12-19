@@ -1,0 +1,8 @@
+Serviço fora do ar
+
+Serviço: {{ servico.descricao }} ({{ servico.nome }})
+Status anterior: {{ anterior }}
+Status atual: {{ atual }}
+Data e hora: {{ quando }}
+
+Central ERP

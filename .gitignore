@@ -1,0 +1,8 @@
+.env
+data/
+logs/
+__pycache__/
+.pytest_cache/
+.venv/
+# Binário do Tailwind (mais de 100 MB): baixe conforme o README
+scripts/bin/tailwindcss*

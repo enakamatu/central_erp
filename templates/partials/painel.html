@@ -1,0 +1,80 @@
+{# Fragmento atualizado pelo HTMX: a cada 30 s ou, durante uma ação, a cada 2 s #}
+<section id="painel" class="space-y-2" hx-get="{{ url_for('core.tabela') }}" hx-target="this" hx-swap="outerHTML"
+         hx-trigger="every {{ '2s' if ocupado else '30s' }}" hx-indicator="#carregando">
+  <div class="flex flex-wrap items-center gap-2">
+    <h1 class="text-lg mr-2">Serviços</h1>
+    {% for acao, rotulo, simbolo in [('ativar', 'Ativar todos', 'play'), ('parar', 'Parar todos', 'square')] %}
+    <button type="button" id="lote-{{ acao }}" class="btn btn-sm {{ 'btn-primary' if acao == 'ativar' else 'btn-outline' }}"
+            hx-get="{{ url_for('core.confirmar_lote', acao=acao) }}" hx-target="#modal" hx-swap="innerHTML" hx-trigger="click"
+            {% if ocupado %}disabled{% endif %}>
+      {% if lote == acao %}<span class="loading loading-spinner loading-xs"></span>{% else %}{{ icone(simbolo) }}{% endif %}{{ rotulo }}
+    </button>
+    {% endfor %}
+    <div class="ml-auto flex flex-wrap items-center gap-2">
+      <span id="carregando" class="htmx-indicator loading loading-spinner loading-xs text-primary"></span>
+      <span class="text-sm text-secundario">Última verificação <span class="font-mono">{{ verificado_em }}</span></span>
+      <button type="button" id="atualizar" class="btn btn-outline btn-sm" hx-trigger="click"
+              hx-get="{{ url_for('core.tabela', manual=1) }}" hx-target="#painel">{{ icone('refresh-cw') }}Atualizar</button>
+      <form method="post" action="{{ url_for('core.recarregar') }}" hx-post="{{ url_for('core.recarregar') }}" hx-target="#painel" hx-trigger="submit">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button id="recarregar" class="btn btn-outline btn-sm" title="Ler novamente o services.json"
+                {% if ocupado %}disabled{% endif %}>{{ icone('settings-2') }}Recarregar configuração</button>
+      </form>
+    </div>
+  </div>
+
+  {% if sem_smtp %}
+  <div class="aviso aviso-alerta">{{ icone('triangle-alert') }}<span>Os alertas por e-mail estão inativos: preencha SMTP_HOST e MAIL_FROM no .env.</span></div>
+  {% endif %}
+  {% if aviso %}
+  <div class="aviso aviso-{{ 'ok' if aviso.ok else 'erro' }}" role="alert">
+    {{ icone('circle-check' if aviso.ok else 'circle-x') }}<span>{{ aviso.texto }}</span>
+  </div>
+  {% endif %}
+  {% if resultado %}
+  <div class="aviso aviso-{{ 'ok' if resultado.ok else 'erro' }}" role="status" x-data x-show="$store.painel.dispensado !== '{{ resultado.id }}'">
+    {{ icone('circle-check' if resultado.ok else 'circle-x') }}
+    <div class="grow">
+      <p class="font-medium">{{ resultado.titulo }}</p>
+      {% if resultado.detalhes %}
+      <ul class="text-sm">{% for detalhe in resultado.detalhes %}<li>{{ detalhe }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <button type="button" id="fechar-resultado" class="cursor-pointer" aria-label="Fechar resultado" title="Fechar"
+            @click="$store.painel.dispensado = '{{ resultado.id }}'">{{ icone('x') }}</button>
+  </div>
+  {% endif %}
+
+  <div class="cartao overflow-auto max-h-[calc(100vh-9rem)]">
+    <table class="tabela">
+      <thead><tr>
+        <th class="w-12"><span class="block text-right">Ordem</span></th><th>Serviço</th><th class="w-36">Status</th><th class="w-32">Ações</th>
+      </tr></thead>
+      <tbody>
+      {% for linha in linhas %}
+      <tr>
+        <td><span class="block text-right font-mono text-secundario">{{ linha.servico.ordem }}</span></td>
+        <td title="{{ linha.servico.nome }}">{{ linha.servico.descricao }}</td>
+        <td><span class="status status-{{ linha.status }}">{{ linha.rotulo }}</span></td>
+        <td>
+          <div class="flex items-center gap-0.5">
+          {% if linha.carregando %}
+            <span class="loading loading-spinner loading-xs text-primary mx-1" role="status" aria-label="Ação em andamento"></span>
+          {% else %}
+            {% for acao, rotulo, simbolo in [('ativar', 'Ativar', 'play'), ('parar', 'Parar', 'square'), ('desabilitar', 'Desabilitar', 'ban')] %}
+            <button type="button" id="servico-{{ linha.servico.ordem }}-{{ acao }}" class="btn btn-ghost btn-square btn-sm"
+                    title="{{ rotulo }}" aria-label="{{ rotulo }} {{ linha.servico.descricao }}"
+                    hx-get="{{ url_for('core.confirmar_servico', nome=linha.servico.nome, acao=acao) }}"
+                    hx-target="#modal" hx-swap="innerHTML" hx-trigger="click"
+                    {% if acao not in linha.acoes %}disabled{% endif %}>{{ icone(simbolo) }}</button>
+            {% endfor %}
+          {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% if fechar_modal %}<div id="modal" hx-swap-oob="innerHTML"></div>{% endif %}

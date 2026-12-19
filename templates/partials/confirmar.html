@@ -1,0 +1,14 @@
+<dialog class="modal" x-data x-init="$el.showModal()" @close="$el.remove()" aria-labelledby="titulo-modal">
+  <div class="modal-box cartao max-w-md p-4">
+    <h2 id="titulo-modal" class="text-lg">{{ titulo }}</h2>
+    <p class="mt-2 text-secundario">{{ texto }}</p>
+    <form class="mt-4 flex justify-end gap-2" method="post" action="{{ destino }}"
+          hx-post="{{ destino }}" hx-target="#painel" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="button" class="btn btn-outline btn-sm" @click="$root.close()">Cancelar</button>
+      <button type="submit" class="btn btn-sm relative px-5 {{ 'btn-error' if perigo else 'btn-primary' }}">
+        {{ botao }}<span class="htmx-indicator loading loading-spinner loading-xs absolute right-0.5"></span>
+      </button>
+    </form>
+  </div>
+</dialog>

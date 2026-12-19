@@ -1,0 +1,7 @@
+{% extends "email/_base.html" %}
+{% block titulo %}Redefinição de senha{% endblock %}
+{% block corpo %}
+<p>Olá, {{ nome }}. Recebemos um pedido para redefinir sua senha.</p>
+<p><a href="{{ link }}" style="display:inline-block;padding:8px 14px;background:#2563EB;color:#FFFFFF;border-radius:6px;text-decoration:none">Criar nova senha</a></p>
+<p>O link vale por {{ validade }} minutos e só pode ser usado uma vez. Se você não fez o pedido, ignore este e-mail.</p>
+{% endblock %}

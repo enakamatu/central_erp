@@ -1,0 +1,15 @@
+{% from "partials/_campos.html" import campo, enviar, erro_form, abrir_form with context %}
+{% if enviado %}
+<div class="space-y-3">
+  <p role="status">Se o e-mail existir, enviaremos o link para redefinir a senha.</p>
+  <a class="btn btn-outline btn-sm w-full" href="{{ url_for('auth.login') }}">Voltar ao login</a>
+</div>
+{% else %}
+{{ abrir_form(url_for('auth.esqueci')) }}
+  {{ erro_form(erro) }}
+  <p class="text-sm text-secundario">Informe seu e-mail para receber o link de redefinição.</p>
+  {{ campo('email', 'E-mail', 'email', '', 'username', true) }}
+  {{ enviar('Enviar link') }}
+  <a class="link link-primary text-sm block text-center" href="{{ url_for('auth.login') }}">Voltar ao login</a>
+</form>
+{% endif %}

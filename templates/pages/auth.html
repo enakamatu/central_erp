@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Acesso | Central ERP{% endblock %}
+{% block conteudo %}
+<main class="min-h-screen flex items-center justify-center p-3">
+  <div class="w-full max-w-xs">
+    <h1 class="text-xl text-center mb-3">Central ERP</h1>
+    {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+    <div class="aviso aviso-{{ 'ok' if categoria == 'sucesso' else 'erro' }} mb-2" role="status">
+      {{ icone('circle-check' if categoria == 'sucesso' else 'circle-x') }}<span>{{ mensagem }}</span>
+    </div>
+    {% endfor %}
+    <div class="cartao p-4" id="formulario">{% include formulario %}</div>
+  </div>
+</main>
+{% endblock %}
